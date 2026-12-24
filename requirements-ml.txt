@@ -1,5 +1,4 @@
 -r requirements.txt
--r frontend/requirements.txt
 -r backend/requirements.txt
 -r ai-service/requirements.txt
 pytest

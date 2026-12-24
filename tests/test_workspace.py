@@ -5,10 +5,16 @@ from pathlib import Path
 
 
 class WorkspaceTests(unittest.TestCase):
+    def test_frontend_checkout(self):
+        frontend = Path(__file__).resolve().parents[1] / "frontend"
+        self.assertTrue((frontend / "README.md").is_file())
+        if (frontend / "package.json").is_file():
+            for source in ("index.html", "src/main.tsx", "vite.config.ts", "package-lock.json"):
+                self.assertTrue((frontend / source).is_file(), f"Missing frontend/{source}")
+
     def test_submodules_import_from_checkout(self):
         root = Path(__file__).resolve().parents[1]
         services = {
-            "frontend": (root, ["frontend.ui", "frontend.api_client"]),
             "backend": (root, ["backend.api", "backend.io", "backend.service",
                                "backend.jobs", "backend.db"]),
             "ai-service": (root / "ai-service", [

@@ -16,13 +16,13 @@ Kho chính `viedit-ai` giữ cấu hình chung, hợp đồng dữ liệu, tài 
 
 | Thư mục | Kho GitHub | Trách nhiệm |
 |---|---|---|
-| [frontend](frontend) | viedit-frontend | Giao diện Streamlit, trình biên tập, chấm mù và kết nối backend |
+| [frontend](frontend) | viedit-frontend | Giao diện React, TypeScript và Tailwind CSS cho thư viện và biên tập |
 | [backend](backend) | viedit-backend | API, đọc và xuất tệp, dự án, SQLite, lịch sử chỉnh sửa và hàng đợi |
 | [ai-service](ai-service) | viedit-ai-service | Dịch nháp, ngữ cảnh, sinh ứng viên, huấn luyện, xếp hạng và đánh giá |
 
 Ví dụ, khi người dùng chọn một lời thoại, frontend gửi mã đoạn đến backend. Backend kiểm tra quyền xử lý và yêu cầu AI service xếp hạng. Frontend hiển thị các phương án cùng dẫn chứng. Khi người dùng duyệt, backend lưu phiên bản đã chọn. Đây là luồng dự kiến cho các bước triển khai tiếp theo. Hiện kho cung cấp cấu trúc, cấu hình và kiểm thử nạp gói.
 
-Mỗi kho con có `requirements.txt` riêng. Chạy `python -m pip install -r requirements.txt` từ kho con nếu chỉ phát triển một thành phần. Các URL tương đối trong `.gitmodules` liên kết bốn kho cùng tài khoản. Đẩy các commit của ba kho con trước khi đẩy kho chính.
+Frontend quản lý phụ thuộc qua npm. Backend và AI service quản lý phụ thuộc qua `requirements.txt`. Các URL tương đối trong `.gitmodules` liên kết bốn kho cùng tài khoản. Đẩy các commit của ba kho con trước khi đẩy kho chính.
 
 ## Cài đặt và kiểm tra trên Windows
 
@@ -39,7 +39,7 @@ git ls-files -- .env
 
 Nếu đã có bản clone, bắt đầu ở thư mục gốc với `git submodule status`. Cần thấy ba dòng cho `ai-service`, `backend` và `frontend`. Dấu `-` trước SHA báo kho chưa khởi tạo, dấu `+` báo khác phiên bản đã ghim, dấu `U` báo xung đột. Với bản clone mới thiếu kho con, chạy `git submodule update --init --recursive`. Nếu đang phát triển, kiểm tra thay đổi ở từng kho trước khi chuyển phiên bản.
 
-`setup.cmd` chạy `setup.ps1` với RemoteSigned cho tiến trình hiện tại, tạo hoặc kiểm tra `.venv`, cài gói cơ bản, sao chép `.env.example` khi thiếu `.env` và chạy kiểm thử. Trong VS Code chọn `.venv\Scripts\python.exe`. Nếu môi trường cũ dùng sai phiên bản, kiểm tra `py -3.13 --version`, đổi tên môi trường cũ để dự phòng rồi chạy lại. Tùy chọn `.\setup.cmd -WithML` cài thêm phụ thuộc của ba kho con, gồm PyTorch và Streamlit.
+`setup.cmd` chạy `setup.ps1` với RemoteSigned cho tiến trình hiện tại, tạo hoặc kiểm tra `.venv`, cài gói cơ bản, sao chép `.env.example` khi thiếu `.env` và chạy kiểm thử. Trong VS Code chọn `.venv\Scripts\python.exe`. Nếu môi trường cũ dùng sai phiên bản, kiểm tra `py -3.13 --version`, đổi tên môi trường cũ để dự phòng rồi chạy lại. Tùy chọn `.\setup.cmd -WithML` cài thêm phụ thuộc Python của backend, AI service và gói kiểm thử.
 
 Khi cài thành công, kiểm thử kết thúc bằng `OK`, `git check-ignore` chỉ ra quy tắc bỏ qua `.env` và `git ls-files -- .env` không in tên tệp. Chạy lại các bước kiểm tra cơ bản mà không cài thêm gói bằng các lệnh sau.
 
@@ -52,6 +52,17 @@ git submodule status
 ```
 
 Mỗi thành viên ghi SHA kho chính và ba kho con, phiên bản Python, số kiểm thử đạt hoặc lỗi đầu tiên và kết quả kiểm tra bỏ qua `.env`. Không gửi nội dung `.env` hay đường dẫn cá nhân.
+
+### Chạy frontend
+
+Dùng Node.js 20.19 trở lên trong nhánh 20 hoặc Node.js từ 22.12. Chạy tại thư mục gốc khi kho frontend đã ở phiên bản TypeScript.
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev
+```
+
+Mở [ViEdit cục bộ](http://127.0.0.1:5173). Để kiểm tra bản dựng, chạy `npm.cmd --prefix frontend run build`.
 
 ### Thư viện đọc tệp
 

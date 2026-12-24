@@ -3,7 +3,10 @@ param([switch]$WithML)
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    foreach ($part in 'frontend\ui', 'backend\api', 'ai-service\ai_service') {
+    if (!(Test-Path -LiteralPath 'frontend/README.md')) {
+        throw "Missing frontend. Run git submodule update --init --recursive."
+    }
+    foreach ($part in 'backend\api', 'ai-service\ai_service') {
         if (!(Test-Path -LiteralPath "$part\__init__.py")) {
             throw "Missing $part. Run git submodule update --init --recursive."
         }

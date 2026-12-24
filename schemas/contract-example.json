@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "work_id": "zh_demo_01",
+  "segment_id": "s002",
+  "case_id": "zh_demo_01-D1",
+  "task": "dialogue",
+  "src": "小雨问：「谁把月亮画在伞上了？」",
+  "speaker": "Tiểu Vũ",
+  "listener": null,
+  "cue": "Tiểu Vũ hỏi về hình mặt trăng trên chiếc ô."
+}

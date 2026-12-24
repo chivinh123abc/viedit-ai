@@ -3,7 +3,7 @@ name = "viedit-ai"
 version = "0.1.0"
 description = "Hỗ trợ biên tập bản dịch văn học Anh–Việt và Trung–Việt"
 requires-python = ">=3.13,<3.14"
-dependencies = ["python-dotenv>=1.0,<2"]
+dependencies = ["python-dotenv>=1.0,<2", "pydantic>=2,<3"]
 
 [tool.setuptools.packages.find]
 include = ["src", "src.*"]

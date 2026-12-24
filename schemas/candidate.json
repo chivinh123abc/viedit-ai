@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "C12 — Nhóm phương án biên tập",
+  "description": "Một nhóm gắn với một case_id theo D12. Mã c1…c5 có phạm vi trong ca. Mã đoạn dẫn chứng thuộc tác phẩm của ca. Bên sử dụng đối chiếu ca và đoạn với dữ liệu nguồn.",
+  "required": [
+    "schema_version",
+    "case_id",
+    "candidates"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([_-][A-Za-z0-9]+)*-[TD][1-9][0-9]*$"
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/candidate"
+      },
+      "contains": {
+        "required": [
+          "is_draft"
+        ],
+        "properties": {
+          "is_draft": {
+            "const": true
+          }
+        }
+      },
+      "minContains": 1,
+      "maxContains": 1,
+      "allOf": [
+        {
+          "contains": {
+            "required": [
+              "candidate_id"
+            ],
+            "properties": {
+              "candidate_id": {
+                "const": "c1"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "required": [
+              "candidate_id"
+            ],
+            "properties": {
+              "candidate_id": {
+                "const": "c2"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "required": [
+              "candidate_id"
+            ],
+            "properties": {
+              "candidate_id": {
+                "const": "c3"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "required": [
+              "candidate_id"
+            ],
+            "properties": {
+              "candidate_id": {
+                "const": "c4"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "required": [
+              "candidate_id"
+            ],
+            "properties": {
+              "candidate_id": {
+                "const": "c5"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "vi_text",
+        "strategy",
+        "is_draft",
+        "evidence_segment_ids"
+      ],
+      "properties": {
+        "candidate_id": {
+          "enum": [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        },
+        "vi_text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "strategy": {
+          "enum": [
+            "draft",
+            "literal",
+            "contextual"
+          ],
+          "description": "draft là bản nháp, literal bám sát câu chữ, contextual ưu tiên ngữ cảnh."
+        },
+        "is_draft": {
+          "type": "boolean"
+        },
+        "evidence_segment_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^s(00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$"
+          },
+          "uniqueItems": true,
+          "description": "Danh sách mã đoạn làm căn cứ. Dùng danh sách rỗng nếu chưa có mã dẫn chứng."
+        }
+      },
+      "if": {
+        "properties": {
+          "is_draft": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "strategy": {
+            "const": "draft"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "strategy": {
+            "enum": [
+              "literal",
+              "contextual"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema_version": "1.0",
+      "case_id": "zh_demo_01-D1",
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "vi_text": "Ai đã vẽ mặt trăng trên ô?",
+          "strategy": "draft",
+          "is_draft": true,
+          "evidence_segment_ids": []
+        },
+        {
+          "candidate_id": "c2",
+          "vi_text": "Ai đã vẽ mặt trăng lên chiếc ô vậy?",
+          "strategy": "literal",
+          "is_draft": false,
+          "evidence_segment_ids": [
+            "s002"
+          ]
+        },
+        {
+          "candidate_id": "c3",
+          "vi_text": "Ai vẽ trăng lên ô thế?",
+          "strategy": "contextual",
+          "is_draft": false,
+          "evidence_segment_ids": [
+            "s002"
+          ]
+        }
+      ]
+    }
+  ]
+}

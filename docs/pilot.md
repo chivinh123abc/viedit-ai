@@ -65,3 +65,13 @@ Người dùng đã đọc cả sáu ca A14 và thử thêm một ca tự soạn
 | Bản xuất toàn văn | Đối chiếu các câu đã sửa và các chỗ lặp ở nhiều đoạn để xác nhận bản xuất giữ đúng bản đã chốt, đúng người nói và đủ đoạn theo thứ tự. |
 
 Khi kiểm tra chất lượng, đọc cả nhan đề, các lượt thoại và đoạn dẫn chứng liên quan. Có thể chấp nhận nhiều cách diễn đạt nếu đều đáp ứng tiêu chí. Các ca A14 dùng để thống nhất cách chấm. Đo chất lượng mô hình bằng tập truyện giữ riêng cho nghiên cứu.
+
+## Theo dõi tiêu chí đến bản phát hành
+
+| Tiêu chí hoặc công đoạn | Thẻ chịu trách nhiệm |
+| --- | --- |
+| Giữ nhan đề, tên riêng và hình ảnh chính | C21 xây chỉ dẫn. A61 tạo ca kiểm tra. A62 kiểm tra ngữ nghĩa. |
+| Câu lặp, xưng hô, hàm ý và giọng thoại | B32 cung cấp các vị trí và quan hệ có căn cứ. C22 bổ sung chỉ dẫn. A61 và A62 chạy ca kiểm tra. |
+| Tối ưu và kiểm tra lại | A62 dùng lỗi trên tập phát triển để sửa rồi chạy lại cùng ca. C74 báo ca cải thiện và ca tệ đi. Tập kiểm thử cuối giữ riêng. |
+| Giữ nguyên bản đã chốt khi xuất | D61 đối chiếu nội dung, thứ tự và đủ đoạn ở PDF và DOCX. |
+| Nghiệm thu cuối | D85 đối chiếu bằng chứng từ A62, C74 và D61. Ghi phần chưa đạt theo tiêu chí, người xử lý và lần kiểm tra lại. |

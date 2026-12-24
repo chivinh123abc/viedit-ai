@@ -1,6 +1,6 @@
 # ViEdit AI · Biên bản chuẩn bị duyệt quy trình A15
 
-**Trạng thái** · Đã chuẩn bị quy trình và rà soát dữ liệu trên máy. Chờ nhóm xác nhận người đọc, thực hiện lượt đọc thử và C duyệt.
+**Trạng thái** · Đã chuẩn bị quy trình và ghi nhận một lượt tự đọc cả sáu ca. Chờ người đọc độc lập và C duyệt.
 
 ## Phạm vi đưa ra duyệt
 
@@ -49,3 +49,19 @@ Khi có bất đồng, ghi `case_id`, tiêu chí, hai cách hiểu, mã đoạn 
 ## Lời mời để A gửi khi đã xác định người đọc
 
 > Nhóm ViEdit đang thử cách chấm bản dịch nhan đề và lời thoại. Bạn có thể đọc ba ca theo hướng mình phụ trách và nhận xét độc lập về độ sát ý, sắc thái và độ tự nhiên không? Nhóm sẽ dùng kết quả để làm rõ hướng dẫn chấm. Nếu tham gia được, bạn cho A biết hướng ngôn ngữ bạn có thể đọc và thời gian phù hợp nhé.
+
+
+## Tiêu chí chất lượng rút từ lượt tự đọc
+
+Người dùng đã đọc cả sáu ca A14 và thử thêm một ca tự soạn. Các lựa chọn và câu tự sửa được lưu như ghi chú hiệu chỉnh của một người. Nhóm có thể dùng bộ tiêu chí dưới đây để duyệt bản dịch toàn văn khi tính năng đó sẵn sàng.
+
+| Tiêu chí | Cách đối chiếu bản dịch |
+| --- | --- |
+| Nhan đề và tên riêng | Giữ hình ảnh hoặc tên làm trọng tâm. Chỉ thêm chi tiết khi có căn cứ và cần cho người đọc hiểu. |
+| Câu thoại lặp có chủ ý | Đọc cả hai lần xuất hiện. Khi sự lặp lại tạo hiệu ứng, bản dịch phải giữ được liên hệ giữa hai câu và vẫn hợp nghĩa ở từng cảnh. |
+| Xưng hô nhất quán | Dựa vào người nói, người nghe và quan hệ đã có bằng chứng. Khi quan hệ chưa rõ, ghi điểm cần xem lại để người biên tập quyết định. |
+| Hàm ý và nhịp đối đáp | Đọc câu trước và sau. Giữ được hàm ý, nhịp câu và lối nói đối nhau nếu chúng có tác dụng trong cảnh. |
+| Giọng thoại trong truyện viết | Câu thoại phải phù hợp cách đọc truyện và vẫn nghe như lời của nhân vật. Với truyện cổ, giữ mức trang trọng, sự nhún nhường và vai vế có trong ngữ cảnh. |
+| Bản xuất toàn văn | Đối chiếu các câu đã sửa và các chỗ lặp ở nhiều đoạn để xác nhận bản xuất giữ đúng bản đã chốt, đúng người nói và đủ đoạn theo thứ tự. |
+
+Khi kiểm tra chất lượng, đọc cả nhan đề, các lượt thoại và đoạn dẫn chứng liên quan. Có thể chấp nhận nhiều cách diễn đạt nếu đều đáp ứng tiêu chí. Các ca A14 dùng để thống nhất cách chấm. Đo chất lượng mô hình bằng tập truyện giữ riêng cho nghiên cứu.

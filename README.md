@@ -24,50 +24,84 @@ Ví dụ, khi người dùng chọn một lời thoại, frontend gửi mã đo�
 
 Mỗi kho con có `requirements.txt` riêng. Chạy `python -m pip install -r requirements.txt` từ kho con nếu chỉ phát triển một thành phần. Các URL tương đối trong `.gitmodules` liên kết bốn kho cùng tài khoản. Đẩy các commit của ba kho con trước khi đẩy kho chính.
 
-## Khởi động trên Windows
+## Cài đặt và kiểm tra trên Windows
 
-Dùng Git và Python **3.13**. Nếu đã có đủ các thư mục trên máy, chạy từ thư mục gốc dự án trong PowerShell.
-
-```powershell
-.\setup.cmd
-```
-
-Lệnh này chạy `setup.ps1` với chính sách RemoteSigned cho riêng tiến trình đó. Script tạo hoặc kiểm tra `.venv`, cài phụ thuộc cơ bản, tạo `.env` nếu còn thiếu và chạy kiểm thử. Trong VS Code chọn trình thông dịch `.venv\Scripts\python.exe`. Dùng `.\setup.cmd -WithML` để cài thêm các gói ML và Streamlit. Tùy chọn này tải cả PyTorch nên cần thêm dung lượng.
-
-Khung hiện có cấu hình và các gói Python ban đầu. Thử lại cấu hình và việc nạp các gói bằng lệnh sau.
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-## Làm việc với submodule
-
-Tài khoản GitHub của bạn cần quyền đọc cả bốn kho để tải đầy đủ mã nguồn.
+Cài Git và Python **3.13**. Dùng PowerShell để clone từ kho chính thức. Cách này giúp Git tìm được cả ba kho con qua URL tương đối trong `.gitmodules`, kể cả khi bạn chỉ fork một kho.
 
 ```powershell
 git clone --recurse-submodules https://github.com/chivinh123abc/viedit-ai.git
 cd viedit-ai
 git submodule status
+.\setup.cmd
+git check-ignore -v -- .env
+git ls-files -- .env
 ```
 
-Nếu đã clone kho chính riêng, chạy `git submodule update --init --recursive` để lấy đúng các commit đã ghim. Trước khi chuyển phiên bản, kiểm tra thay đổi chưa lưu bằng `git status` trong kho chính và kho con.
+Nếu đã có bản clone, bắt đầu ở thư mục gốc với `git submodule status`. Cần thấy ba dòng cho `ai-service`, `backend` và `frontend`. Dấu `-` trước SHA báo kho chưa khởi tạo, dấu `+` báo khác phiên bản đã ghim, dấu `U` báo xung đột. Với bản clone mới thiếu kho con, chạy `git submodule update --init --recursive`. Nếu đang phát triển, kiểm tra thay đổi ở từng kho trước khi chuyển phiên bản.
 
-Ví dụ, khi làm C14, tạo nhánh trong kho chính và kho AI service. Sau khi viết và kiểm thử mã, commit tại kho AI service trước.
+`setup.cmd` chạy `setup.ps1` với RemoteSigned cho tiến trình hiện tại, tạo hoặc kiểm tra `.venv`, cài gói cơ bản, sao chép `.env.example` khi thiếu `.env` và chạy kiểm thử. Trong VS Code chọn `.venv\Scripts\python.exe`. Nếu môi trường cũ dùng sai phiên bản, kiểm tra `py -3.13 --version`, đổi tên môi trường cũ để dự phòng rồi chạy lại. Tùy chọn `.\setup.cmd -WithML` cài thêm phụ thuộc của ba kho con, gồm PyTorch và Streamlit.
+
+Khi cài thành công, kiểm thử kết thúc bằng `OK`, `git check-ignore` chỉ ra quy tắc bỏ qua `.env` và `git ls-files -- .env` không in tên tệp. Chạy lại các bước kiểm tra cơ bản mà không cài thêm gói bằng các lệnh sau.
 
 ```powershell
-git switch -c feat/C14-baseline
-git -C ai-service switch -c feat/C14-baseline
-# Sau khi hoàn thành ai-service/ai_service/rank/baseline.py
-git -C ai-service add -- ai_service/rank/baseline.py
-git -C ai-service commit -m "C14 Add draft baseline"
-git -C ai-service push -u origin feat/C14-baseline
-git add -- ai-service
-git diff --cached --submodule=log
-git commit -m "C14 Update ML baseline"
-git push -u origin feat/C14-baseline
+git rev-parse --short HEAD
+git submodule status
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Nếu kho con được gộp bằng squash, cập nhật liên kết ở kho chính tới commit sau khi gộp để thành viên khác vẫn lấy được đúng mã.
+Mỗi thành viên ghi SHA kho chính và ba kho con, phiên bản Python, số kiểm thử đạt hoặc lỗi đầu tiên và kết quả kiểm tra bỏ qua `.env`. Không gửi nội dung `.env` hay đường dẫn cá nhân.
+
+### Thư viện đọc tệp
+
+| Định dạng | Thư viện | Cách dùng dự kiến |
+|---|---|---|
+| TXT | `pathlib` của Python | Đọc bằng `Path.read_text(encoding="utf-8")`. Dùng `read_bytes()` nếu cần bảo toàn xuống dòng gốc. |
+| DOCX | `python-docx` (import `docx`) | Đọc đoạn và kiểu tiêu đề, phát hiện bảng cần xử lý riêng. |
+| PDF có chữ | `PyMuPDF` (import `pymupdf`) | Đọc khối chữ theo trang, báo trang không trích được văn bản. |
+
+TXT dùng được với cài đặt cơ bản. Hai gói còn lại nằm trong [backend/requirements.txt](backend/requirements.txt). Để chỉ cài phần backend vào môi trường chung, chạy `.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt`.
+
+## Gửi thay đổi qua pull request
+
+Thành viên fork kho chứa tệp cần sửa trên GitHub. Với tài liệu, mẫu thử chung hoặc phiên bản submodule, fork [viedit-ai](https://github.com/chivinh123abc/viedit-ai). Với mã ứng dụng, fork đúng kho [frontend](https://github.com/chivinh123abc/viedit-frontend), [backend](https://github.com/chivinh123abc/viedit-backend) hoặc [ai-service](https://github.com/chivinh123abc/viedit-ai-service). Nếu cần ghim phiên bản mới, fork thêm kho chính. Giữ URL chính thức trong `.gitmodules`.
+
+Ví dụ dưới đây dùng bản clone chính thức ở bước cài đặt. `origin` trỏ tới kho của `chivinh123abc`. Thay `TEN_BAN` bằng tài khoản GitHub của bạn. Chỉ thêm remote `fork` một lần trong mỗi kho. Kiểm tra `git remote -v` và `git status -sb` tại kho sắp sửa trước khi tạo nhánh.
+
+### Khi sửa kho chính
+
+```powershell
+git remote add fork https://github.com/TEN_BAN/viedit-ai.git
+git fetch origin
+git switch --no-track -c docs/D11-verify-setup origin/main
+# Sau khi sửa hướng dẫn và chạy kiểm thử
+git add -- README.md
+git diff --cached
+git commit -m "D11 Document Windows setup and fork workflow"
+git push -u fork docs/D11-verify-setup
+```
+
+Mở PR từ nhánh trên fork đến `chivinh123abc/viedit-ai:main`. Thành viên có thể đóng góp mà không cần quyền ghi. Chỉ chủ kho `chivinh123abc` thực hiện merge. Chủ kho cũng dùng nhánh riêng và PR, có thể đẩy nhánh lên `origin`.
+
+### Khi sửa một kho con
+
+Ví dụ C14 sửa mã trong AI service. Chạy từ gốc dự án. Đường dẫn sau `git -C ai-service add` tính từ gốc kho con.
+
+```powershell
+git -C ai-service remote -v
+git -C ai-service status -sb
+git -C ai-service remote add fork https://github.com/TEN_BAN/viedit-ai-service.git
+git -C ai-service fetch origin
+git -C ai-service switch --no-track -c feat/C14-baseline origin/main
+# Sau khi viết và kiểm thử baseline
+git -C ai-service add -- ai_service/rank/baseline.py
+git -C ai-service diff --cached
+git -C ai-service commit -m "C14 Add draft baseline"
+git -C ai-service push -u fork feat/C14-baseline
+```
+
+Mở PR đến `chivinh123abc/viedit-ai-service:main`. Sau khi chủ kho merge, lấy SHA đã gộp trên `main` của kho con, nhất là khi squash. Khi kho con sạch, dùng `git -C ai-service fetch origin` rồi `git -C ai-service switch --detach SHA_DA_GOP` với SHA thật. Ở kho chính, tạo nhánh `chore/C14-pin` từ `origin/main` mới nhất. Chạy `git add -- ai-service` và `git diff --cached --submodule=log`, kiểm tra không lùi phiên bản, rồi commit và đẩy nhánh lên fork kho chính. Mở PR thứ hai đến `chivinh123abc/viedit-ai:main`.
 
 ## Cấu hình và dữ liệu
 

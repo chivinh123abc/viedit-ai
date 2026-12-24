@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "A13 — Một ca trong mẫu nghiên cứu",
+  "description": "Mỗi truyện chọn một nhan đề gốc và hai lượt thoại có hàm ý, ghi thành ba ca (T1, D1, D2). Chọn lượt thoại mà ngữ cảnh giúp giải thích sắc thái, cách xưng hô hoặc ý ngầm. Ghi vị trí nội dung cần biên tập trong position và các đoạn làm căn cứ trong evidence. Giữ nguyên văn bản nguồn và mã tác phẩm D12.",
+  "required": [
+    "schema_version",
+    "work_id",
+    "segment_id",
+    "case_id",
+    "task",
+    "src",
+    "position",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "work_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([_-][A-Za-z0-9]+)*$"
+    },
+    "segment_id": {
+      "type": "string",
+      "pattern": "^s(00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([_-][A-Za-z0-9]+)*-[TD][1-9][0-9]*$"
+    },
+    "task": {
+      "enum": [
+        "title",
+        "dialogue"
+      ]
+    },
+    "src": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "speaker": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "listener": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cue": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "position": {
+      "$ref": "#/$defs/location"
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/location"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "const": "title"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "case_id": {
+            "pattern": "-T[1-9][0-9]*$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "case_id": {
+            "pattern": "-D[1-9][0-9]*$"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Vị trí trong văn bản đã chuẩn hóa của work_id. Đếm Unicode từ 0 trên toàn văn bản, bỏ BOM đầu tệp và dùng LF. Dùng start_char <= vị trí < end_char. Bên tạo ca kiểm tra end_char > start_char, position.segment_id khớp segment_id của ca, lát cắt position khớp src, và các vị trí nằm trong đoạn đã khai báo.",
+      "required": [
+        "segment_id",
+        "paragraph",
+        "start_char",
+        "end_char"
+      ],
+      "properties": {
+        "segment_id": {
+          "type": "string",
+          "pattern": "^s(00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})$"
+        },
+        "chapter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Số chương, có thể bỏ qua hoặc dùng null khi không rõ."
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Số trang, có thể bỏ qua hoặc dùng null với TXT."
+        },
+        "paragraph": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Số đoạn tính từ 1 theo thứ tự trong tác phẩm."
+        },
+        "start_char": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_char": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "$comment": "Dùng mô hình EditCase của D12 để kiểm tra tiền tố case_id khớp work_id. Số lượng ba ca trên mỗi truyện và điều kiện đối chiếu văn bản nguồn áp dụng khi kiểm tra bộ mẫu.",
+  "examples": [
+    {
+      "schema_version": "1.0",
+      "work_id": "zh_demo_01",
+      "segment_id": "s002",
+      "case_id": "zh_demo_01-D1",
+      "task": "dialogue",
+      "src": "小雨问：「谁把月亮画在伞上了？」",
+      "speaker": "Tiểu Vũ",
+      "listener": null,
+      "cue": "Câu hỏi gợi sự ngạc nhiên trước hình vẽ trên chiếc ô.",
+      "position": {
+        "segment_id": "s002",
+        "chapter": 1,
+        "page": null,
+        "paragraph": 2,
+        "start_char": 7,
+        "end_char": 23
+      },
+      "evidence": [
+        {
+          "segment_id": "s002",
+          "chapter": 1,
+          "paragraph": 2,
+          "start_char": 7,
+          "end_char": 23
+        }
+      ]
+    }
+  ]
+}

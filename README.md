@@ -53,6 +53,24 @@ git submodule status
 
 Mỗi thành viên ghi SHA kho chính và ba kho con, phiên bản Python, số kiểm thử đạt hoặc lỗi đầu tiên và kết quả kiểm tra bỏ qua `.env`. Không gửi nội dung `.env` hay đường dẫn cá nhân.
 
+### Cài lại đúng bộ phiên bản D15
+
+Bộ phụ thuộc Python đã kiểm tra trên Windows x64 với Python 3.13 được ghi trong `requirements.lock`. Chạy các lệnh dưới đây từ thư mục gốc. Frontend dùng `frontend/package-lock.json` riêng.
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q tests backend/tests
+Push-Location ai-service
+..\.venv\Scripts\python.exe -m pytest -q tests
+Pop-Location
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+```
+
+Để chạy đủ kiểm thử tích hợp B15, checkout backend có B13 và AI service có B14. Khi thử trên máy khác, ghi phiên bản Python, Node.js, SHA bốn kho, số kiểm thử đạt và bước lỗi đầu tiên nếu có.
+
 ### Chạy frontend
 
 Dùng Node.js 20.19 trở lên trong nhánh 20 hoặc Node.js từ 22.12. Chạy tại thư mục gốc khi kho frontend đã ở phiên bản TypeScript.

@@ -1,0 +1,52 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+/tailieurieng/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
+*.egg-info/
+
+# Local course material
+/docs/ML_Ch*.pdf
+/docs/FJCAI2027_Template_*
+/docs/IEEEtran.cls
+/docs/ex.jpg
+
+# Local project files
+/data/
+/private/
+/uploads/
+/exports/
+/.cache/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+
+# Review model and release files before sharing
+/artifacts/*
+!/artifacts/.gitkeep
+/release/*
+!/release/.gitkeep
+
+# Editors and OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

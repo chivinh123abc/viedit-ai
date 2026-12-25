@@ -1,112 +1,96 @@
-# ViEdit AI
+# Hệ thống Học máy Cảnh báo Sớm Sinh viên có Nguy cơ Bỏ học và Rớt môn (OULAD)
 
-ViEdit AI hỗ trợ biên tập bản dịch văn học Anh–Việt và Trung–Việt. Nhóm kiểm tra xem ngữ cảnh toàn truyện có giúp mô hình xếp hạng nhan đề và lời thoại tốt hơn hay không.
+Đồ án môn Học máy: **Leakage-Free, Cross-Module, and Fairness-Aware Early Warning System for At-Risk Students under Advisor Capacity Constraints**, xây dựng trên bộ dữ liệu công khai **Open University Learning Analytics Dataset (OULAD)**.
 
-[Câu hỏi nghiên cứu](docs/scope.md)
-
-## Kiến trúc
-
-```text
-frontend  →  backend  →  ai-service
-                ↓
-          SQLite và tệp dự án
-```
-
-Kho chính `viedit-ai` giữ cấu hình chung, hợp đồng dữ liệu, tài liệu và kiểm thử tích hợp. Ba kho con được ghim theo commit trong [.gitmodules](.gitmodules).
-
-| Thư mục | Kho GitHub | Trách nhiệm |
-|---|---|---|
-| [frontend](frontend) | viedit-frontend | Giao diện Streamlit, trình biên tập, chấm mù và kết nối backend |
-| [backend](backend) | viedit-backend | API, đọc và xuất tệp, dự án, SQLite, lịch sử chỉnh sửa và hàng đợi |
-| [ai-service](ai-service) | viedit-ai-service | Dịch nháp, ngữ cảnh, sinh ứng viên, huấn luyện, xếp hạng và đánh giá |
-
-Ví dụ, khi người dùng chọn một lời thoại, frontend gửi mã đoạn đến backend. Backend kiểm tra quyền xử lý và yêu cầu AI service xếp hạng. Frontend hiển thị các phương án cùng dẫn chứng. Khi người dùng duyệt, backend lưu phiên bản đã chọn. Đây là luồng dự kiến cho các bước triển khai tiếp theo. Hiện kho cung cấp cấu trúc, cấu hình và kiểm thử nạp gói.
-
-Mỗi kho con có `requirements.txt` riêng. Chạy `python -m pip install -r requirements.txt` từ kho con nếu chỉ phát triển một thành phần. Các URL tương đối trong `.gitmodules` liên kết bốn kho cùng tài khoản. Đẩy các commit của ba kho con trước khi đẩy kho chính.
-
-## Cài đặt và kiểm tra trên Windows
-
-Cài Git và Python **3.13**. Dùng PowerShell để clone từ kho chính thức. Cách này giúp Git tìm được cả ba kho con qua URL tương đối trong `.gitmodules`, kể cả khi bạn chỉ fork một kho.
+## Chuẩn bị môi trường (Windows, Python 3.13)
 
 ```powershell
-git clone --recurse-submodules https://github.com/chivinh123abc/viedit-ai.git
-cd viedit-ai
-git submodule status
 .\setup.cmd
-git check-ignore -v -- .env
-git ls-files -- .env
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Nếu đã có bản clone, bắt đầu ở thư mục gốc với `git submodule status`. Cần thấy ba dòng cho `ai-service`, `backend` và `frontend`. Dấu `-` trước SHA báo kho chưa khởi tạo, dấu `+` báo khác phiên bản đã ghim, dấu `U` báo xung đột. Với bản clone mới thiếu kho con, chạy `git submodule update --init --recursive`. Nếu đang phát triển, kiểm tra thay đổi ở từng kho trước khi chuyển phiên bản.
+## Mở EduSignal trên máy
 
-`setup.cmd` chạy `setup.ps1` với RemoteSigned cho tiến trình hiện tại, tạo hoặc kiểm tra `.venv`, cài gói cơ bản, sao chép `.env.example` khi thiếu `.env` và chạy kiểm thử. Trong VS Code chọn `.venv\Scripts\python.exe`. Nếu môi trường cũ dùng sai phiên bản, kiểm tra `py -3.13 --version`, đổi tên môi trường cũ để dự phòng rồi chạy lại. Tùy chọn `.\setup.cmd -WithML` cài thêm phụ thuộc của ba kho con, gồm PyTorch và Streamlit.
+Web dùng React, TypeScript, Vite và Tailwind. Phiên bản đã kiểm tra gồm Python 3.13.14, Node 24.16.0, npm 11.13.0 và Edge. Để dùng cùng các phiên bản thư viện Python trên Windows, thêm `-c reports/python-versions.txt` vào lệnh cài đặt ở trên.
 
-Khi cài thành công, kiểm thử kết thúc bằng `OK`, `git check-ignore` chỉ ra quy tắc bỏ qua `.env` và `git ls-files -- .env` không in tên tệp. Chạy lại các bước kiểm tra cơ bản mà không cài thêm gói bằng các lệnh sau.
+Nếu vừa tải mã và chưa có dữ liệu hay mô hình, chạy `.\.venv\Scripts\python.exe -m src.run_all --workers 4` từ thư mục gốc. Lần đầu cần Internet khi thiếu dữ liệu OULAD. Nếu đã có mô hình, đặc trưng và bảng nghiên cứu, chỉ cần chạy `.\.venv\Scripts\python.exe -m src.export_demo_data` khi cần làm mới JSON.
+
+Mở hai cửa sổ PowerShell ở gốc dự án. Cửa sổ thứ nhất chạy API.
 
 ```powershell
-git rev-parse --short HEAD
-git submodule status
-.\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m src.demo_api
+```
+
+Cửa sổ thứ hai chạy giao diện. Chỉ chạy npm ci khi cài mới hoặc sau thay đổi tệp khóa.
+
+```powershell
+npm.cmd --prefix web ci
+npm.cmd --prefix web run dev
+```
+
+Mở [EduSignal](http://127.0.0.1:5173/) và dùng Ctrl+C trong từng cửa sổ khi kết thúc.
+
+- **Cố vấn** · Chọn tuần, đợt, môn và 10–30% suất. Tìm mã, sắp xếp, bấm vào dòng để xem 5 đóng góp SHAP của môn nguy cơ cao nhất. Nút xuất CSV lấy toàn bộ danh sách ưu tiên trong bộ lọc, độc lập với ô tìm kiếm.
+- **Nghiên cứu** · Chọn một trong 8 mô hình và chỉ số để xem bốn mốc. LOMO giữ lại cả môn của hai năm. Đồ thị Pareto dựa trên CatBoost và gộp hai đợt sau khi phân suất từng đợt.
+- **Mô phỏng** · Chọn Học đều hoặc Ngưng hoạt động rồi thay đổi các thanh trượt. Hồ sơ dùng DDD 2013B, biến nền phổ biến, nộp các bài đầu đúng hạn cùng số điểm và lịch nhấp tổng hợp. Mô hình đưa ra xác suất giả lập, chưa đo hiệu quả can thiệp.
+- **Dự phòng** · Chạy `npm.cmd --prefix web run build`, sau đó `.\.venv\Scripts\python.exe -m http.server 4173 --bind 127.0.0.1 --directory web/dist`. Mở [bản tĩnh](http://127.0.0.1:4173/). Cố vấn và nghiên cứu chạy trong trình duyệt. Mô phỏng cần API nên chỉ hoạt động trên trang có kết nối API.
+- **Dữ liệu** · Các mã SV là mã thay thế. Cả thư mục `web/public/data` và `web/dist` đều chứa dữ liệu theo người, gồm cả thuộc tính nhóm và nhãn kiểm thử. Chỉ dùng trên máy, không đăng bản build lên web công cộng. Dừng và khởi động lại API sau khi thay đổi dữ liệu do API lưu các gói trong bộ nhớ.
+
+## Xác minh độc lập
+
+Sau khi đã có kết quả tham chiếu, lệnh sau ghi đầu ra vào `.cache/replay-*`. Chỉ dùng chung các tệp gốc. Đọc `reports/experiment_summary.md` và `reports/reproduction.json` trong thư mục lần chạy để xem kết quả. Quy trình kiểm tra 7 CSV nguồn, bảng đặc trưng, dự đoán, chỉ số, hình và JSON, sau đó so với mốc hiện có. Nếu đổi mô hình có chủ đích, giữ riêng kết quả cũ trước khi tạo mốc mới.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.run_all --verify --workers 10
+npm.cmd --prefix web run build
+$env:DEMO_API = "1"
+npm.cmd --prefix web test
+Remove-Item Env:DEMO_API
+```
+
+Bài kiểm tra đối chiếu 120 trường hợp cần API tại 127.0.0.1 cổng 8015. Bỏ biến DEMO_API để chỉ chạy kiểm tra tĩnh. [Kết quả đã xác minh](reports/experiment_summary.md) · [Ảnh giao diện](reports/screenshots/).
+
+## Cấu trúc thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `src/` | Tải dữ liệu, kiểm toán dữ liệu, trích xuất đặc trưng theo mốc tuần, phân cụm PCA/K-Means, huấn luyện, đánh giá, công bằng, SHAP và demo |
+| `web/` | Giao diện cố vấn, nghiên cứu và mô phỏng cục bộ |
+| `data/` | Dữ liệu OULAD gốc và tập đặc trưng đã xử lý (không commit) |
+| `artifacts/` | Mô hình đã huấn luyện (không commit) |
+| `reports/` | Bảng kết quả, biểu đồ và báo cáo kiểm toán thí nghiệm |
+| `tests/` | Kiểm thử tự động (chống rò rỉ dữ liệu, cấu trúc đặc trưng, quy trình đánh giá) |
+| `docs/` | Đề cương đề tài (`docs/proposal.md`), tài liệu môn học và mẫu bài báo FJCAI 2027 |
+| `tailieurieng/` | Nhật ký tiến độ cục bộ (không commit) |
+
+## Quy trình chạy cơ bản
+
+```powershell
+.\.venv\Scripts\python.exe -m src.data_download
+.\.venv\Scripts\python.exe -m src.data_audit
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m src.features
+.\.venv\Scripts\python.exe -m src.clustering_analysis
+.\.venv\Scripts\python.exe -m src.train_eval --workers 4
+.\.venv\Scripts\python.exe -m src.ablation_lomo --study both --workers 4
+.\.venv\Scripts\python.exe -m src.tuning --workers 4
+.\.venv\Scripts\python.exe -m src.sensitivity_calibration
+.\.venv\Scripts\python.exe -m src.fairness_study
+.\.venv\Scripts\python.exe -m src.explainability
+.\.venv\Scripts\python.exe -m src.plots
+.\.venv\Scripts\python.exe -m src.benchmark_report
+.\.venv\Scripts\python.exe -m src.export_demo_data
 ```
 
-Mỗi thành viên ghi SHA kho chính và ba kho con, phiên bản Python, số kiểm thử đạt hoặc lỗi đầu tiên và kết quả kiểm tra bỏ qua `.env`. Không gửi nội dung `.env` hay đường dẫn cá nhân.
+Mở [báo cáo so sánh](reports/benchmark.html) bằng trình duyệt. Các bảng tổng hợp nằm trong [reports/tables](reports/tables/). Khi thay đổi dữ liệu hoặc đặc trưng, chạy lại các bước theo thứ tự trên. Bước ablation dùng lại xác suất M4 của thí nghiệm chính.
 
-### Thư viện đọc tệp
-
-| Định dạng | Thư viện | Cách dùng dự kiến |
-|---|---|---|
-| TXT | `pathlib` của Python | Đọc bằng `Path.read_text(encoding="utf-8")`. Dùng `read_bytes()` nếu cần bảo toàn xuống dòng gốc. |
-| DOCX | `python-docx` (import `docx`) | Đọc đoạn và kiểu tiêu đề, phát hiện bảng cần xử lý riêng. |
-| PDF có chữ | `PyMuPDF` (import `pymupdf`) | Đọc khối chữ theo trang, báo trang không trích được văn bản. |
-
-TXT dùng được với cài đặt cơ bản. Hai gói còn lại nằm trong [backend/requirements.txt](backend/requirements.txt). Để chỉ cài phần backend vào môi trường chung, chạy `.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt`.
-
-## Gửi thay đổi qua pull request
-
-Thành viên fork kho chứa tệp cần sửa trên GitHub. Với tài liệu, mẫu thử chung hoặc phiên bản submodule, fork [viedit-ai](https://github.com/chivinh123abc/viedit-ai). Với mã ứng dụng, fork đúng kho [frontend](https://github.com/chivinh123abc/viedit-frontend), [backend](https://github.com/chivinh123abc/viedit-backend) hoặc [ai-service](https://github.com/chivinh123abc/viedit-ai-service). Nếu cần ghim phiên bản mới, fork thêm kho chính. Giữ URL chính thức trong `.gitmodules`.
-
-Ví dụ dưới đây dùng bản clone chính thức ở bước cài đặt. `origin` trỏ tới kho của `chivinh123abc`. Thay `TEN_BAN` bằng tài khoản GitHub của bạn. Chỉ thêm remote `fork` một lần trong mỗi kho. Kiểm tra `git remote -v` và `git status -sb` tại kho sắp sửa trước khi tạo nhánh.
-
-### Khi sửa kho chính
-
-```powershell
-git remote add fork https://github.com/TEN_BAN/viedit-ai.git
-git fetch origin
-git switch --no-track -c docs/D11-verify-setup origin/main
-# Sau khi sửa hướng dẫn và chạy kiểm thử
-git add -- README.md
-git diff --cached
-git commit -m "D11 Document Windows setup and fork workflow"
-git push -u fork docs/D11-verify-setup
-```
-
-Mở PR từ nhánh trên fork đến `chivinh123abc/viedit-ai:main`. Thành viên có thể đóng góp mà không cần quyền ghi. Chỉ chủ kho `chivinh123abc` thực hiện merge. Chủ kho cũng dùng nhánh riêng và PR, có thể đẩy nhánh lên `origin`.
-
-### Khi sửa một kho con
-
-Ví dụ C14 sửa mã trong AI service. Chạy từ gốc dự án. Đường dẫn sau `git -C ai-service add` tính từ gốc kho con.
-
-```powershell
-git -C ai-service remote -v
-git -C ai-service status -sb
-git -C ai-service remote add fork https://github.com/TEN_BAN/viedit-ai-service.git
-git -C ai-service fetch origin
-git -C ai-service switch --no-track -c feat/C14-baseline origin/main
-# Sau khi viết và kiểm thử baseline
-git -C ai-service add -- ai_service/rank/baseline.py
-git -C ai-service diff --cached
-git -C ai-service commit -m "C14 Add draft baseline"
-git -C ai-service push -u fork feat/C14-baseline
-```
-
-Mở PR đến `chivinh123abc/viedit-ai-service:main`. Sau khi chủ kho merge, lấy SHA đã gộp trên `main` của kho con, nhất là khi squash. Khi kho con sạch, dùng `git -C ai-service fetch origin` rồi `git -C ai-service switch --detach SHA_DA_GOP` với SHA thật. Ở kho chính, tạo nhánh `chore/C14-pin` từ `origin/main` mới nhất. Chạy `git add -- ai-service` và `git diff --cached --submodule=log`, kiểm tra không lùi phiên bản, rồi commit và đẩy nhánh lên fork kho chính. Mở PR thứ hai đến `chivinh123abc/viedit-ai:main`.
-
-## Cấu hình và dữ liệu
-
-- `src/config.py` đọc `.env` tại thư mục gốc bằng `load_settings()`. Biến môi trường của tiến trình được ưu tiên.
-- Mặc định dùng `APP_MODE=mock`, `ALLOW_EXTERNAL=false`, `MAX_REQUESTS=0`, giới hạn 10 MB và một luồng. Chỉ chia sẻ `.env.example`. Không đưa khóa vào bất kỳ kho nào.
-- `schemas/`, `ai-service/prompts/`, `fixtures/` và `tests/` lưu cấu trúc dữ liệu, chỉ dẫn mô hình, mẫu thử và kiểm thử chung.
-- `tailieurieng/`, `data/`, `private/`, `uploads/`, `exports/` và `.cache/` giữ dữ liệu cục bộ. Trọng số trong `artifacts/` và gói trong `release/` được Git bỏ qua theo mặc định.
-- `docs/`, `reports/`, `paper/` và `demo/` lưu tài liệu, số liệu, bài viết và nội dung trình diễn.
+- **Theo thời gian** · Chọn mô hình theo Average Precision (cột `pr_auc`) trung bình qua 5 lượt kiểm định tách theo sinh viên năm 2013. Kiểm thử năm 2014 tách riêng môn mới CCC. Nhãn dương là rớt hoặc rút môn sau thời điểm dự báo.
+- **Phân cụm** · Chọn số cụm dựa trên Silhouette năm 2013, sau đó áp dụng cùng phép biến đổi và tâm cụm cho năm 2014.
+- **LOMO** · Lần lượt giữ lại một môn của cả hai năm, loại sinh viên trùng khỏi sáu môn dùng để học và so sánh M3 với M4. Đây là thí nghiệm độc lập với phép chia theo thời gian.
+- **Ablation** · M1 dùng hồ sơ và đăng ký. Lần lượt thêm bài tập (M2), tương tác học trực tuyến (M3), vị trí so với lớp (M4), thành phần PCA và thông tin cụm (M5).
+- **Đối chứng** · [Phân tích kết quả và giới hạn](paper/discussion.md). Chạy `python -m src.tuning --workers 4` sau `src.train_eval` để thử 6 cấu hình cho mỗi họ LR, LightGBM, XGBoost và CatBoost ở tuần 8 và 12. `src.run_all` đã gồm bước này. Báo cáo chính vẫn dùng cấu hình gốc. MLP chọn số vòng theo AP trên các sinh viên tách riêng bên trong mỗi tập huấn luyện.
+- **Ngưỡng và công bằng** · `src.sensitivity_calibration` so sánh F1 ở 0,5 với ngưỡng học từ dự đoán ngoài fold năm 2013. `src.fairness_study` báo cáo song song chênh Recall toàn bộ, chênh khi chỉ tính nhóm từ 200 lượt và độ lệch chuẩn có trọng số. Mọi nhóm vẫn được phân suất. Hình 3 đối chiếu ΔAP và ΔBrier trong LOMO.
+- **Độ nhạy** · Giữ CatBoost M4. Hiệu chuẩn sigmoid trên logit và Isotonic trên xác suất ngoài mẫu từ năm 2013. Hoãn điểm TMA đến 7 ngày sau mốc muộn hơn giữa hạn bài và ngày nộp. Vẫn ghi nhận lượt nộp. Kịch bản giữ cả người đã rút chỉ dùng làm đối chứng, không ghi đè dữ liệu chính.
+- **Công bằng** · Phân suất riêng theo đợt, tối đa một suất mỗi người. Hai bảng `fairness_*` chính dùng quy mô nhóm nhân tỷ lệ nguy cơ năm 2013 để đặt hạn ngạch mục tiêu. Hai bảng có hậu tố `_dp` chỉ dùng quy mô nhóm. Nội suy theo α rồi làm tròn theo phần dư. Mỗi lần chỉ điều chỉnh một thuộc tính. Đánh giá chênh lệch sau phân suất, không dùng nhãn 2014 để đặt hạn ngạch.
+- **SHAP** · Tính TreeSHAP của CatBoost trên log-odds. Cộng các cột mã hóa của cùng trường trước khi lấy trị tuyệt đối. Bốn ca minh họa là người học một môn gần trung vị điểm nguy cơ của từng nhóm lỗi. Mã ca chỉ là tuần và loại lỗi.
+- **Hình** · Bảy PNG trong [reports/figures](reports/figures/) rộng 7,16 inch ở 300 DPI. Dùng môi trường `figure*` và `width=\textwidth` khi đặt hình trải hai cột. Giữ thư mục này cạnh `benchmark.html` để trang hiển thị hình.

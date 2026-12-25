@@ -1,9 +1,9 @@
 [project]
-name = "viedit-ai"
+name = "ml-project"
 version = "0.1.0"
-description = "Hỗ trợ biên tập bản dịch văn học Anh–Việt và Trung–Việt"
+description = "Khung dự án học máy"
 requires-python = ">=3.13,<3.14"
-dependencies = ["python-dotenv>=1.0,<2"]
+dependencies = []
 
 [tool.setuptools.packages.find]
 include = ["src", "src.*"]

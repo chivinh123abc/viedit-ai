@@ -1,9 +1,0 @@
-[submodule "frontend"]
-	path = frontend
-	url = ../viedit-frontend.git
-[submodule "backend"]
-	path = backend
-	url = ../viedit-backend.git
-[submodule "ai-service"]
-	path = ai-service
-	url = ../viedit-ai-service.git

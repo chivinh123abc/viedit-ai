@@ -1,0 +1,8 @@
+table,rows,cols,missing_cells,missing_pct,exact_duplicates
+courses,22,3,0,0.0,0
+assessments,206,6,11,0.89,0
+vle,6364,6,10486,27.462,0
+studentInfo,32593,12,1111,0.284,0
+studentRegistration,32593,5,22566,13.847,0
+studentAssessment,173912,5,173,0.02,0
+studentVle,10655280,6,0,0.0,787170

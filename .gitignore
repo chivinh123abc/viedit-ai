@@ -33,6 +33,8 @@ dist/
 # Local project files
 /data/
 /private/
+/web/node_modules/
+/web/public/data/
 /uploads/
 /exports/
 /.cache/

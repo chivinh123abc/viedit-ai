@@ -1,0 +1,281 @@
+{
+  "inputs": {
+    "courses.csv": {
+      "bytes": 526,
+      "sha256": "4f16eee7454b15e109b0a21a0e43be820e6846ed6f9301bb7feb5ab5ad737a75"
+    },
+    "assessments.csv": {
+      "bytes": 8211,
+      "sha256": "9ce92381e4a0ac457f8e251b2eb2c179ed51e023ab30d1d671a0268bd62316ba"
+    },
+    "vle.csv": {
+      "bytes": 270612,
+      "sha256": "d7a146497edd0e47ef536144b58796c07b554002d3753e848b8e4cd8a56f4c38"
+    },
+    "studentInfo.csv": {
+      "bytes": 3462763,
+      "sha256": "815fbc3e2de29f79900bc63f0345a35db62c9146afaa1d86e7107b8b3beffc60"
+    },
+    "studentRegistration.csv": {
+      "bytes": 1132550,
+      "sha256": "bbc87a0de1fe2a9ec6decce1ca6c1a02cf17b54ad3bdcc673fc6413b41c61d47"
+    },
+    "studentAssessment.csv": {
+      "bytes": 5690483,
+      "sha256": "b1839e17618a5de36b6d189a242d3123f7939a56c8c9ccef0c17b9199c614a6b"
+    },
+    "studentVle.csv": {
+      "bytes": 453836331,
+      "sha256": "52668253d876c5becbcb72185977152700cecab2942aca807fecc3dd54b937f0"
+    }
+  },
+  "seconds": {
+    "src.data_download": 1.52,
+    "src.data_audit": 6.94,
+    "src.features": 30.98,
+    "src.clustering_analysis": 9.91,
+    "src.train_eval": 63.98,
+    "src.ablation_lomo": 333.6,
+    "src.tuning": 150.46,
+    "src.sensitivity_calibration": 140.42,
+    "src.fairness_study": 14.69,
+    "src.explainability": 3.55,
+    "src.plots": 3.8,
+    "src.benchmark_report": 3.02,
+    "src.export_demo_data": 7.35,
+    "unittest": 3.04
+  },
+  "workers": 10,
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "comparison": {
+    "csv": {
+      "ablation_results.csv": {
+        "rows": 160,
+        "checked": 42,
+        "added": []
+      },
+      "advisor_capacity_by_term.csv": {
+        "rows": 128,
+        "checked": 13,
+        "added": []
+      },
+      "audit_horizon_cohorts.csv": {
+        "rows": 12,
+        "checked": 13,
+        "added": []
+      },
+      "audit_module_presentation.csv": {
+        "rows": 22,
+        "checked": 9,
+        "added": []
+      },
+      "audit_table_overview.csv": {
+        "rows": 7,
+        "checked": 6,
+        "added": []
+      },
+      "calibration_bins.csv": {
+        "rows": 120,
+        "checked": 7,
+        "added": []
+      },
+      "calibration_comparison.csv": {
+        "rows": 12,
+        "checked": 40,
+        "added": []
+      },
+      "capacity_curves.csv": {
+        "rows": 32,
+        "checked": 9,
+        "added": []
+      },
+      "case_studies_shap.csv": {
+        "rows": 4,
+        "checked": 20,
+        "added": []
+      },
+      "clustering_k_selection.csv": {
+        "rows": 16,
+        "checked": 7,
+        "added": []
+      },
+      "clustering_profiles_w04.csv": {
+        "rows": 8,
+        "checked": 17,
+        "added": []
+      },
+      "clustering_profiles_w08.csv": {
+        "rows": 6,
+        "checked": 17,
+        "added": []
+      },
+      "clustering_profiles_w12.csv": {
+        "rows": 6,
+        "checked": 17,
+        "added": []
+      },
+      "clustering_profiles_w16.csv": {
+        "rows": 8,
+        "checked": 17,
+        "added": []
+      },
+      "error_analysis_summary.csv": {
+        "rows": 8,
+        "checked": 13,
+        "added": []
+      },
+      "fairness_audit_detail.csv": {
+        "rows": 640,
+        "checked": 23,
+        "added": []
+      },
+      "fairness_audit_detail_dp.csv": {
+        "rows": 640,
+        "checked": 23,
+        "added": []
+      },
+      "fairness_group_sensitivity.csv": {
+        "rows": 200,
+        "checked": 15,
+        "added": []
+      },
+      "fairness_group_sensitivity_dp.csv": {
+        "rows": 200,
+        "checked": 15,
+        "added": []
+      },
+      "fairness_pareto_curve.csv": {
+        "rows": 200,
+        "checked": 17,
+        "added": []
+      },
+      "fairness_pareto_curve_dp.csv": {
+        "rows": 200,
+        "checked": 17,
+        "added": []
+      },
+      "lomo_macro.csv": {
+        "rows": 64,
+        "checked": 10,
+        "added": []
+      },
+      "lomo_results.csv": {
+        "rows": 448,
+        "checked": 45,
+        "added": []
+      },
+      "main_temporal_results.csv": {
+        "rows": 32,
+        "checked": 43,
+        "added": []
+      },
+      "sensitivity_withdrawn_and_leakage.csv": {
+        "rows": 20,
+        "checked": 52,
+        "added": []
+      },
+      "shap_top_features_w04_w12.csv": {
+        "rows": 158,
+        "checked": 6,
+        "added": []
+      },
+      "temporal_bootstrap_ci.csv": {
+        "rows": 12,
+        "checked": 9,
+        "added": []
+      },
+      "temporal_cv_2013.csv": {
+        "rows": 160,
+        "checked": 6,
+        "added": []
+      },
+      "temporal_subgroups_ccc_overlap.csv": {
+        "rows": 128,
+        "checked": 43,
+        "added": []
+      },
+      "tuning_folds_2013.csv": {
+        "rows": 240,
+        "checked": 8,
+        "added": []
+      },
+      "tuning_grid_2013.csv": {
+        "rows": 48,
+        "checked": 8,
+        "added": []
+      },
+      "tuning_temporal_results.csv": {
+        "rows": 8,
+        "checked": 50,
+        "added": []
+      }
+    },
+    "parquet": [
+      "oulad_week04.parquet",
+      "predictions_w04_LR.parquet",
+      "predictions_w04_DT.parquet",
+      "predictions_w04_RF.parquet",
+      "predictions_w04_SVM.parquet",
+      "predictions_w04_LightGBM.parquet",
+      "predictions_w04_XGBoost.parquet",
+      "predictions_w04_CatBoost.parquet",
+      "predictions_w04_MLP.parquet",
+      "oulad_week08.parquet",
+      "predictions_w08_LR.parquet",
+      "predictions_w08_DT.parquet",
+      "predictions_w08_RF.parquet",
+      "predictions_w08_SVM.parquet",
+      "predictions_w08_LightGBM.parquet",
+      "predictions_w08_XGBoost.parquet",
+      "predictions_w08_CatBoost.parquet",
+      "predictions_w08_MLP.parquet",
+      "oulad_week12.parquet",
+      "predictions_w12_LR.parquet",
+      "predictions_w12_DT.parquet",
+      "predictions_w12_RF.parquet",
+      "predictions_w12_SVM.parquet",
+      "predictions_w12_LightGBM.parquet",
+      "predictions_w12_XGBoost.parquet",
+      "predictions_w12_CatBoost.parquet",
+      "predictions_w12_MLP.parquet",
+      "oulad_week16.parquet",
+      "predictions_w16_LR.parquet",
+      "predictions_w16_DT.parquet",
+      "predictions_w16_RF.parquet",
+      "predictions_w16_SVM.parquet",
+      "predictions_w16_LightGBM.parquet",
+      "predictions_w16_XGBoost.parquet",
+      "predictions_w16_CatBoost.parquet",
+      "predictions_w16_MLP.parquet"
+    ],
+    "json": [
+      "summary.json",
+      "cohort_w04.json",
+      "cohort_w08.json",
+      "cohort_w12.json",
+      "cohort_w16.json"
+    ],
+    "figures": [
+      "fig1_horizon_performance.png",
+      "fig2_pca_kmeans_personas.png",
+      "fig3_ablation_and_lomo.png",
+      "fig4_capacity_curves.png",
+      "fig5_calibration_reliability.png",
+      "fig6_fairness_pareto.png",
+      "fig7_shap_comparison.png"
+    ]
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "scikit-learn": "1.10.0",
+    "catboost": "1.2.10",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.5.0",
+    "matplotlib": "3.11.2",
+    "starlette": "1.11.2",
+    "uvicorn": "0.58.0"
+  },
+  "platform": "Windows-11-10.0.26300-SP0"
+}

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OULAD · So sánh mô hình cảnh báo sớm</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; background:#f4f6fa; color:#1a2f45; font:15px/1.55 system-ui,sans-serif}
+header {background:#142e43; color:white; padding:35px 0 27px}
+main, .wrap {width:min(1120px,94%); margin:auto}
+h1,h2,p {margin:0 0 10px}
+h1 {font-size:clamp(25px,3.3vw,38px); letter-spacing:-1px; line-height:1.24}
+h2 {font-size:20px}
+header p {color:#cfdfed}
+nav {display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding-top:12px}
+label {font-weight:600}
+select {margin-left:6px; color:inherit; background:#234b64; border:1px solid #86a9bd; padding:8px; border-radius:6px; font:inherit}
+section,details {padding:22px; margin:17px 0; background:white; border:1px solid #dce2ec; border-radius:12px}
+p,small {color:#4e6178}
+.scroll {overflow-x:auto}
+table {border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; white-space:nowrap; font-size:14px}
+th,td {text-align:right; padding:10px; border-bottom:1px solid #e8edf2}
+th {font-weight:600; font-size:13px; color:#40536a; background:#f3f6f9}
+th:first-child,td:first-child {text-align:left}
+tr:last-child td {border:0}
+.active {background:#e8f7f3; font-weight:600}
+.cards {display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:17px 0}
+.cards div {padding:16px; background:white; border:1px solid #dce2ec; border-radius:10px}
+strong {display:block; font-size:26px; letter-spacing:-.6px; color:#006e66}
+.positive {color:#006555}
+.negative {color:#a33224}
+.meter {display:block; position:relative; background:#edf1f6; height:7px; margin:4px 0; width:100%}
+.meter i {display:block; height:100%; background:#178377}
+.meter.train i {background:#56729f}
+a {color:#005e75}
+summary {font-weight:650;cursor:pointer}
+details p {margin-top:12px}
+@media(max-width:750px){
+ .cards {grid-template-columns:1fr 1fr;gap:8px}
+ .cards div,section,details {padding:12px}
+ strong {font-size:22px}
+ td,th {padding:8px}
+ body {font-size:14px}
+}
+nav a{color:#d7f9ef}
+#examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:12px}
+article{border:1px solid #dce2ec;padding:14px;border-radius:8px}
+article p{margin-bottom:3px;font-size:14px} h4{margin:0 0 9px}
+section select{background:#f4f6fa;max-width:95%;margin:4px 8px 12px 5px}
+#preview{display:block;width:100%;max-width:930px;margin:8px auto 20px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p>OULAD · Open University · 2013–2014</p>
+<h1>Cảnh báo sớm nguy cơ rớt hoặc rút môn</h1>
+<p id="cohort"></p>
+<nav>
+<label>Tuần<select id="week"><option>4</option><option selected>8</option><option>12</option><option>16</option></select></label>
+<label>Mô hình<select id="family"></select></label>
+<a href="#studies">Độ nhạy</a><a href="#equity">Công bằng</a><a href="#explanation">SHAP và lỗi</a><a href="#gallery">7 hình</a>
+</nav>
+</div></header>
+<main>
+<div class="cards" id="scores" aria-live="polite"></div>
+<section>
+<h2>So sánh trên các đợt học năm 2014</h2>
+<p id="selection"></p>
+<div class="scroll" id="ranking"></div>
+<small>AP là Average Precision, dùng cho cột pr_auc. AP và ROC-AUC càng cao càng tốt. Brier và ECE càng thấp càng tốt. Xếp theo AP năm 2014. Accuracy, Precision, Recall và F1 dùng ngưỡng 0,5.</small>
+</section>
+<section id="classification">
+<h2 id="classificationTitle"></h2>
+<p>Mỗi lượt học có xác suất từ 50% trở lên được dự đoán là rớt hoặc rút môn. Accuracy là tỷ lệ dự đoán đúng. Mốc đơn giản chọn cùng một nhãn phổ biến nhất của năm 2013 cho mọi lượt học.</p>
+<div id="confusion" class="scroll"></div>
+<div id="extra" class="scroll"></div>
+<small>Độ đặc hiệu là tỷ lệ nhận đúng ca đỗ. Balanced Accuracy lấy trung bình giữa Recall và độ đặc hiệu. NPV là tỷ lệ đỗ trong các lượt dự đoán đỗ. MCC đo tương quan giữa nhãn thật và dự đoán, từ −1 đến 1.</small>
+<h3>Chọn theo ngân sách, tính trên lượt đăng ký</h3>
+<div id="budgets" class="scroll"></div>
+<small>Lift so sánh Precision với tỷ lệ nguy cơ chung. Phần suất tư vấn phía dưới gộp theo người trong từng đợt.</small>
+<p><a href="tables/main_temporal_results.csv">Tải 32 kết quả đầy đủ</a> · <a href="tables/temporal_subgroups_ccc_overlap.csv">Tải 128 kết quả theo nhóm</a></p>
+<details><summary>Thông số huấn luyện của 8 mô hình</summary>
+<p>M4 gồm hồ sơ, đăng ký, bài tập, hoạt động trực tuyến và vị trí so với lớp. Điền số thiếu bằng trung vị, mã hóa one-hot cho biến phân loại. Chuẩn hóa biến số cho Logistic Regression và Linear SVM.</p>
+<div class="scroll" id="parameters"></div>
+</details>
+</section>
+<section>
+<h2 id="trend"></h2>
+<p>Chọn 20% lượt học có điểm nguy cơ cao nhất. Recall đo tỷ lệ ca rớt hoặc rút môn được phát hiện. Precision đo tỷ lệ cảnh báo đúng. Tập còn học thay đổi qua các tuần.</p>
+<div id="timeline" class="scroll"></div>
+</section>
+<section>
+<h2>Chuyển sang môn mới</h2>
+<p>Ngưỡng chọn 20% được tính lại trong từng nhóm. Tỷ lệ nguy cơ thực tế ảnh hưởng đến AP và khả năng tiếp cận nhóm cần hỗ trợ.</p>
+<div id="subgroups" class="scroll"></div>
+</section>
+<section>
+<h2>Hành vi học tập theo cụm</h2>
+<p id="pca"></p>
+<div id="clusters" class="scroll"></div>
+<small>Các cụm được học độc lập từng tuần. Các cột hành vi mô tả năm 2013. Ngày hoạt động và tỷ lệ nộp bài là trung bình. Lượt nhấp là trung vị của 14 ngày trước → 14 ngày gần nhất. Mỗi lượt là một đăng ký môn. <a id="profileFile">Xem số liệu cả hai năm</a>.</small>
+</section>
+<section>
+<h2>Đóng góp của từng nhóm đặc trưng</h2>
+<p id="ablationNote"></p>
+<div id="ablation" class="scroll"></div>
+</section>
+<section>
+<h2>Kiểm tra lần lượt trên từng môn chưa gặp</h2>
+<p>Mỗi lượt giữ lại một môn, dùng sáu môn còn lại ở cả hai năm để huấn luyện và loại người học trùng với môn giữ lại. M3 dùng dữ liệu tuyệt đối. M4 bổ sung vị trí tương đối trong lớp. Trung bình tính đều cho bảy môn.</p>
+<div id="lomo" class="scroll"></div>
+</section>
+<section>
+<h2>Suất tư vấn theo sinh viên</h2>
+<p>Mỗi người nhận tối đa một suất trong một đợt học. Lấy xác suất cao nhất trong các môn của người đó. Một ca cần hỗ trợ nếu có ít nhất một môn rớt hoặc rút.</p>
+<div class="scroll" id="advisors"></div>
+</section>
+<section id="studies">
+<h2>CatBoost M4 · Kiểm chứng <span id="studyWeek"></span></h2>
+<p>Phần này dùng mô hình đã chọn trên năm 2013 và chỉ thay đổi theo tuần. Platt và Isotonic học từ dự đoán ngoài mẫu của 5 lượt kiểm định tách theo sinh viên. ECE dùng 10 khoảng xác suất đều nhau.</p>
+<div id="calibration" class="scroll"></div>
+<h3>Độ nhạy với nhãn, điểm số và tập đánh giá</h3>
+<div id="sensitivity" class="scroll"></div>
+<h3>Ngưỡng F1 · CatBoost</h3>
+<p>Chọn t* riêng cho mỗi nhãn và tuần bằng dự đoán ngoài fold năm 2013. Các kết quả dưới đây đo trên 2014. Số cảnh báo không bị giới hạn theo ngân sách cố vấn.</p>
+<div id="thresholds" class="scroll"></div>
+<h3>Tinh chỉnh · Tuần 8 và 12</h3>
+<p>Mỗi mô hình có 6 cấu hình, gồm cả mặc định của dự án. Chọn AP trung bình cao nhất trên 5 fold theo sinh viên năm 2013. Hạng trong 4 mô hình dựa trên AP 2014. <a href="tables/tuning_grid_2013.csv">Lưới tham số</a> · <a href="tables/tuning_temporal_results.csv">Kết quả</a></p>
+<div id="tuning" class="scroll"></div>
+<p id="lag"></p>
+<small>Giữ người đã rút làm thay đổi tỷ lệ ca dương và đưa cả kết quả đã biết vào tập đánh giá. Dòng cuối dùng lại mô hình học trên tập mở rộng và chỉ chấm người còn học. Mỗi kịch bản giữ nguyên giới hạn ngày đăng ký. Nhãn chỉ rút môn coi rớt nhưng chưa rút là âm.</small>
+<p><a href="tables/calibration_comparison.csv">Hiệu chuẩn</a> · <a href="tables/calibration_bins.csv">Khoảng xác suất</a> · <a href="tables/sensitivity_withdrawn_and_leakage.csv">Độ nhạy</a></p>
+</section>
+<section id="equity">
+<h2>CatBoost M4 · Công bằng theo suất tư vấn</h2>
+<label>Ngân sách<select id="budget"><option>15</option><option selected>20</option></select>%</label>
+<label>Thuộc tính<select id="attr"></select></label>
+<p>Mỗi người có tối đa một suất mỗi đợt. Điểm nguy cơ lấy theo môn cao nhất. Nhãn dương khi có ít nhất một môn rớt hoặc rút. Tính chênh lệch Recall bằng giá trị lớn nhất trừ nhỏ nhất giữa các nhóm, gộp hai đợt 2014 sau khi phân suất riêng.</p>
+<div id="gaps" class="scroll"></div>
+<h3>Phân suất theo nhóm</h3>
+<p>α = 0 chọn điểm nguy cơ cao nhất trong đợt. α = 1 chia suất theo số ca ước tính từ quy mô nhóm hiện tại và tỷ lệ nguy cơ của nhóm năm 2013. Mỗi lần chỉ điều chỉnh một thuộc tính. Điểm Pareto không có lựa chọn khác tốt hơn trên một tiêu chí và ít nhất ngang bằng trên tiêu chí còn lại.</p>
+<div id="fairness" class="scroll"></div>
+<h3>So sánh hai đầu dải α</h3>
+<div id="groupsDetail" class="scroll"></div>
+<h3>Độ nhạy với nhóm nhỏ</h3>
+<p>Chỉ lọc khi tính chênh lệch, vẫn phân suất cho mọi nhóm. Độ lệch chuẩn (SD) dùng toàn bộ nhóm, trọng số theo số lượt người. Đơn vị là điểm phần trăm. <a href="tables/fairness_group_sensitivity.csv">Tải bảng</a></p>
+<div id="smallgroups" class="scroll"></div>
+<small>IMD được gom theo khoảng phân vị, giữ riêng nhóm khuyết. Cần thận trọng với tỷ lệ ở nhóm ít ca. Đây là thí nghiệm hồi cứu, chưa chọn chính sách áp dụng.</small>
+<p><a href="tables/fairness_audit_detail.csv">Từng nhóm</a> · <a href="tables/fairness_pareto_curve.csv">Tất cả mức α</a> · <a href="tables/capacity_curves.csv">Ngân sách 5–40%</a></p>
+<p>Đối chứng Demographic Parity chia suất theo quy mô nhóm, không dùng tỷ lệ nguy cơ. Biên Pareto của đối chứng dùng chênh lệch tỷ lệ chọn và Recall tổng thể. <a href="tables/fairness_pareto_curve_dp.csv">Kết quả</a> · <a href="tables/fairness_audit_detail_dp.csv">Chi tiết</a></p>
+</section>
+<section id="explanation">
+<h2>CatBoost M4 · Lỗi và giải thích ở tuần 4, 12</h2>
+<p>Chọn 20% theo từng đợt. FN là ca nguy cơ bị bỏ sót. FP là người được cảnh báo nhưng vẫn đỗ. Đặc trưng của người học nhiều môn lấy từ môn có điểm nguy cơ cao nhất. Điểm trung bình chỉ tính khi đã có điểm.</p>
+<div id="errors" class="scroll"></div>
+<h3>Bốn ca gần trung vị điểm nguy cơ của từng nhóm lỗi</h3>
+<p>Mỗi ca chỉ đăng ký một môn trong đợt. Dấu + và − thể hiện chiều tác động lên log-odds của mô hình. Đặc trưng tương quan có thể cùng phản ánh một tín hiệu. SHAP giải thích dự đoán, chưa chứng minh nguyên nhân.</p>
+<div id="examples"></div>
+<p><a href="tables/shap_top_features_w04_w12.csv">Thứ hạng SHAP</a> · <a href="tables/error_analysis_summary.csv">Thống kê lỗi</a> · <a href="tables/case_studies_shap.csv">Bốn ca và đóng góp</a></p>
+</section>
+<section id="gallery">
+<h2>Hình cho bài báo · 300 DPI</h2>
+<label>Hình<select id="figure"></select></label>
+<a id="original"><img id="preview" alt=""></a>
+<p id="caption"></p>
+<small>Nhấn vào hình để mở PNG gốc. Mỗi hình rộng 7,16 inch khi in ở 300 DPI.</small>
+</section>
+<details><summary>Phương pháp, giới hạn và tệp số liệu</summary>
+<p>Đơn vị dự đoán là lượt đăng ký môn học. Chỉ xét ngày đăng ký đã biết và không muộn hơn ngày cắt, loại lượt đã rút đến hết ngày cắt. OULAD có ngày nộp và hạn bài nhưng thiếu ngày công bố điểm. Thí nghiệm giả định điểm đã có khi cả hai mốc đều qua. Các đợt chia theo năm khai giảng, có thể chồng lấn theo lịch.</p>
+<p>Đánh giá chính dùng M4. Chọn mô hình theo AP trung bình của 5 lượt kiểm định trên năm 2013, tách theo sinh viên. Học PCA từ 12 đặc trưng hoạt động và bài tập năm 2013. Thử từ 3 đến 6 cụm, so sánh Silhouette trên mẫu 5.000 lượt học. Chỉ dùng kết quả rớt hoặc rút môn để mô tả sau khi phân cụm. SVM tuyến tính hiệu chuẩn sigmoid bằng ba phần tách theo sinh viên trong tập huấn luyện. Tính vị trí tương đối từ hành vi hiện có của cả lớp ở mốc dự báo. Với LOMO, tính lại vị trí cho tập học sau khi loại người trùng.</p>
+<p>Khoảng tin cậy 95% dùng 300 lần lấy mẫu lại theo sinh viên cho mô hình đã chọn. Kết quả phụ thuộc vào nhóm còn học tại từng tuần. Rút môn được tính theo học phần. Cần dữ liệu can thiệp để đánh giá tác dụng tư vấn.</p>
+<p><a href="tables/main_temporal_results.csv">Bảng chính</a> · <a href="tables/temporal_cv_2013.csv">Kiểm định chéo</a> · <a href="tables/temporal_bootstrap_ci.csv">Khoảng tin cậy</a> · <a href="tables/temporal_subgroups_ccc_overlap.csv">Phân nhóm</a> · <a href="tables/clustering_k_selection.csv">Chọn cụm</a> · <a href="tables/ablation_results.csv">Ablation</a> · <a href="tables/lomo_results.csv">LOMO</a> · <a href="tables/advisor_capacity_by_term.csv">Tư vấn</a></p>
+</details>
+</main>
+<script>
+const data = /*RESULTS*/;
+const get = id => document.getElementById(id);
+const names = {LR:"Logistic L2",DT:"Cây quyết định",RF:"Random Forest",SVM:"SVM + sigmoid",LightGBM:"LightGBM",XGBoost:"XGBoost",CatBoost:"CatBoost",MLP:"MLP"};
+const stageLabels = {M1:"Hồ sơ và đăng ký",M2:"+ Bài tập",M3:"+ Tương tác VLE",M4:"+ So với lớp",M5:"+ PCA và K-Means"};
+const sections = {all:"Toàn bộ",seen:"Môn đã gặp",CCC:"Môn mới CCC",zero_overlap:"Loại người đã học năm 2013"};
+const fmt = (v, digits=4) => v.toFixed(digits).replace(".",",");
+const pct = v => fmt(v*100,2)+"%";
+const count = v => v.toLocaleString("vi-VN");
+const meter = (v,style="") => pct(v)+'<span class="meter '+style+'"><i style="width:'+v*100+'%"></i></span>';
+function delta(value, lower=false) {
+  if (value == null) return "—";
+  const cls = (lower ? value <= 0 : value >= 0) ? "positive" : "negative";
+  return '<span class="'+cls+'">'+(value > 0 ? "+" : "")+fmt(value)+"</span>";
+}
+function table(id, headings, rows, chosen=-1) {
+  const head = headings.map(title=>"<th>"+title+"</th>").join("");
+  const body = rows.map((cells,i)=>'<tr class="'+(i===chosen?"active":"")+'">'+
+    cells.map(cell=>"<td>"+cell+"</td>").join("")+"</tr>").join("");
+  get(id).innerHTML = "<table><thead><tr>"+head+"</tr></thead><tbody>"+body+"</tbody></table>";
+}
+const attrs = {imd_band:"Phân vị IMD",highest_education:"Trình độ học vấn",age_band:"Nhóm tuổi",gender:"Giới tính",disability:"Khuyết tật"};
+for (const [key,label] of Object.entries(attrs)) get("attr").add(new Option(label,key));
+function drawStudy() {
+  const week = +get("week").value;
+  const same = r=>r.week===week;
+  get("studyWeek").textContent = "tuần "+week;
+  table("calibration",["Hiệu chuẩn","Brier ↓","ECE ↓","AP","ROC-AUC"],data.calibration.filter(same)
+    .map(r=>[r.method,fmt(r.brier),fmt(r.ece),fmt(r.pr_auc),fmt(r.roc_auc)]));
+  const labels = {active:"Còn học",withdrawn_only:"Chỉ dự báo rút môn",tma_7d:"Điểm TMA trễ 7 ngày",unfiltered:"Giữ cả người đã rút",unfiltered_on_active:"Học cả người đã rút, chấm tập còn học"};
+  const rows = data.sensitivity.filter(same);
+  table("thresholds",["Nhãn","t*","F1 @0,5","F1 @t*","Precision @t*","Recall @t*","Cảnh báo @0,5","Cảnh báo @t*"],
+    rows.filter(r=>r.threshold_oof!=null).map(r=>[r.target,fmt(r.threshold_oof),pct(r.f1),pct(r.f1_at_t_star),pct(r.precision_at_t_star),pct(r.recall_at_t_star),count(r.flagged_at_05),count(r.flagged_at_t_star)]));
+  table("tuning",["Tuần","Mô hình","AP CV gốc","AP CV mới","AP 2014 gốc","AP 2014 mới","ΔAP","Hạng","Tham số"],
+    data.tuning.map(r=>[r.week,names[r.model],fmt(r.cv_base),fmt(r.cv_tuned),fmt(r.base_ap),fmt(r.pr_auc),delta(r.delta_ap),r.rank_base_ap+" → "+r.rank_pr_auc,r.params]));
+  table("sensitivity",["Kịch bản","Lượt học 2014","Đã rút","Ca dương","AP","ROC-AUC","Recall@20%"],
+    rows.map(r=>[labels[r.scenario],count(r.n_samples),count(r.test_prior),pct(r.pos_rate),fmt(r.pr_auc),fmt(r.roc_auc),pct(r.recall_at_20)]),0);
+  get("lag").textContent = "Giả định điểm TMA có sau 7 ngày tính từ ngày muộn hơn giữa ngày nộp và hạn bài. Vẫn ghi nhận việc nộp. Thay đổi đặc trưng của "+count(rows.find(r=>r.scenario==="tma_7d").changed_test)+" lượt học năm 2014.";
+  const attr = get("attr").value;
+  const chosen = r=>same(r) && r.budget===+get("budget").value/100;
+  const points = r=>fmt(r*100,2)+" đpt";
+  const rate = x=>fmt(x*100,2)+"%";
+  const curve = data.curves.filter(chosen);
+  const baseline = curve.filter(r=>!r.alpha);
+  table("gaps",["Tuần "+week+" · α = 0","Chênh Recall","Chênh tỷ lệ chọn","Chênh FPR","Chênh ECE","Ít ca dương nhất"],
+    baseline.map(r=>[attrs[r.attribute],points(r.equal_opportunity_diff),points(r.demographic_parity_diff),points(r.fpr_diff),fmt(r.ece_diff),count(r.min_positives)]),baseline.findIndex(r=>r.attribute===attr));
+  table("fairness",["α","Số suất","Recall","Precision","Chênh Recall","Pareto"],
+    curve.filter(r=>r.attribute===attr).map(r=>[r.alpha,count(r.flagged),rate(r.overall_recall),rate(r.overall_precision),points(r.equal_opportunity_diff),r.pareto?"Có":"—"]));
+  table("smallgroups",["α","Chênh Recall","Chỉ nhóm n ≥ 200","SD có trọng số","Nhóm n < 200"],
+    data.stability.filter(r=>chosen(r)&&r.attribute===attr).map(r=>[r.alpha,points(r.tpr_gap_all),r.tpr_gap_min_n==null?"—":points(r.tpr_gap_min_n),points(r.weighted_tpr_sd),r.excluded_groups||"—"]));
+  const groups = data.detail.filter(r=>chosen(r) && r.attribute===attr);
+  table("groupsDetail",["Nhóm","Lượt người","Ca dương","Nguy cơ 2013","Nguy cơ 2014","Suất α=0","Suất α=1","Recall α=0","Recall α=1"],
+    groups.filter(r=>r.alpha===0).map(r=>{
+      const end = groups.find(g=>g.group===r.group && g.alpha===1);
+      return [r.group,count(r.n),count(r.positives),pct(r.train_base_rate),pct(r.base_at_risk_rate),count(r.flagged),count(end.flagged),rate(r.tpr_recall),rate(end.tpr_recall)];
+    }));
+}
+get("budget").onchange = get("attr").onchange = drawStudy;
+table("errors",["Tuần","Kết quả","Lượt người","Nguy cơ dự báo","Ngày hoạt động","Không nhấp 14 ngày","Tỷ lệ nộp","Có điểm","Điểm TB"],
+  data.errors.map(r=>[r.week,r.outcome,count(r.n),pct(r.mean_risk),fmt(r.mean_days,1),pct(r.no_recent_click_rate),pct(r.mean_submission_rate),pct(r.score_coverage),fmt(r.mean_score_if_known,1)]));
+const descriptions = {highest_education:"Trình độ học vấn",assess_mean_score:"Điểm trung bình",assess_min_score:"Điểm thấp nhất",assess_max_score:"Điểm cao nhất",assess_weighted_score:"Điểm có trọng số",assess_n_missed_due:"Số bài quá hạn chưa nộp",assess_mean_days_before_due:"Số ngày nộp sớm trung bình",rel_active_days_pct:"Phân vị ngày hoạt động",rel_sub_rate_zscore:"Tỷ lệ nộp chuẩn hóa theo lớp",assess_submission_rate:"Tỷ lệ nộp bài"};
+for(const r of data.examples){
+  const block = document.createElement("article");
+  const title = document.createElement("h4");
+  title.textContent = "Tuần "+r.week+" · "+(r.outcome==="FN"?"Bỏ sót":"Báo nhầm")+" · "+pct(r.score)+" so với ngưỡng "+pct(r.term_cutoff);
+  block.append(title);
+  for(let j=1;j<=4;j++){
+    const p = document.createElement("p");
+    const effect = r["shap_"+j], key=r["feature_"+j], v=r["value_"+j];
+    p.className = effect>0?"negative":"positive";
+    p.textContent = (effect>0?"+":"")+fmt(effect,3)+"  ·  "+(descriptions[key]||key)+" = "+(Number.isFinite(+v)?(+v).toLocaleString("vi-VN"):v);
+    block.append(p);
+  }
+  get("examples").append(block);
+}
+const figures = [
+ ["horizon_performance","Hiệu năng 8 mô hình","Mỗi điểm là một lần kiểm thử trên những lượt còn học năm 2014."],
+ ["pca_kmeans_personas","Cụm hành vi","Hình chiếu hai thành phần đầu ở tuần 8. K-Means dùng cả sáu thành phần. Giữ nguyên nhóm tăng tương tác ở tuần 4 (99 lượt) và 16 (95 lượt), mỗi nhóm dưới 1% tập học 2013."],
+ ["ablation_and_lomo","Ablation và LOMO","M4 trừ M3 khi thêm đặc trưng tương đối. AP tăng (điểm phần trăm) và Brier giảm (đơn vị gốc) là tốt hơn."],
+ ["capacity_curves","Suất tư vấn","Đường không đánh dấu là mốc chọn ngẫu nhiên. Suất tính riêng từng đợt theo người."],
+ ["calibration_reliability","Hiệu chuẩn","Đường chéo ứng với hiệu chuẩn hoàn hảo. Điểm gần đường chéo có xác suất dự đoán gần tỷ lệ quan sát."],
+ ["fairness_pareto","Đánh đổi công bằng","Ngân sách 20%. Điểm tô kín thuộc biên Pareto của từng thuộc tính và tuần. Hướng mong muốn là lên trên và sang trái. Trục dọc được phóng lớn."],
+ ["shap_comparison","SHAP toàn cục","12 đặc trưng dẫn đầu từng tuần theo trung bình trị tuyệt đối SHAP. Ký hiệu z là độ lệch chuẩn hóa trong lớp, pct. là phân vị."]
+];
+figures.forEach((f,i)=>get("figure").add(new Option((i+1)+" · "+f[1],i)));
+function showFigure(){
+  const i = +get("figure").value;
+  const [file,title,note] = figures[i];
+  get("original").href = get("preview").src = "figures/fig"+(i+1)+"_"+file+".png";
+  get("preview").alt = title;
+  get("caption").textContent = note;
+}
+get("figure").onchange = showFigure;
+showFigure();
+function draw() {
+  drawStudy();
+  const week = Number(get("week").value);
+  const name = get("family").value;
+  const atWeek = row=>row.week===week;
+  const selected = row=>atWeek(row) && row.model===name;
+  const main = data.main.filter(atWeek).sort((a,b)=>b.pr_auc-a.pr_auc);
+  const best = main.find(row=>row.selected);
+  const model = main.find(selected);
+  get("classificationTitle").textContent = names[name]+" · Phân loại ở ngưỡng 0,5";
+  const history = data.main.filter(r=>r.model===name);
+  const active = history.indexOf(model);
+  table("confusion",["Tuần","Đúng","TP · Phát hiện","TN · Đỗ đúng","FP · Báo nhầm","FN · Bỏ sót","Accuracy","Mốc đơn giản"],
+    history.map(r=>[r.week,count(r.tp+r.tn)+" / "+count(r.n_samples),count(r.tp),count(r.tn),count(r.fp),count(r.fn),pct(r.accuracy),pct(r.majority_accuracy)]),active);
+  table("extra",["Tuần","Balanced Accuracy","Precision","Recall","F1","Độ đặc hiệu","NPV","MCC"],
+    history.map(r=>[r.week,pct(r.balanced_accuracy),pct(r.precision),pct(r.recall),pct(r.f1),pct(r.specificity),pct(r.npv),fmt(r.mcc)]),active);
+  table("budgets",["Tuần "+week,"Precision","Recall","Lift"],
+    [10,15,20,25,30].map(k=>[k+"%",pct(model["precision_at_"+k]),pct(model["recall_at_"+k]),fmt(model["lift_at_"+k],2)+"×"]),2);
+  table("parameters",["Mô hình","Thông số chính"],
+    Object.entries(data.settings).map(([key,s])=>[names[key],Object.entries(s).map(([k,v])=>k+" = "+v).join(" · ")]),Object.keys(data.settings).indexOf(name));
+  const ci = data.intervals.find(row=>atWeek(row) && row.metric==="pr_auc");
+  get("cohort").textContent = "Tuần "+week+" · "+count(model.n_train)+" lượt học năm 2013 · "+count(model.n_samples)+" lượt kiểm thử năm 2014";
+  get("scores").innerHTML = [["AP · "+names[name],fmt(model.pr_auc)],["Recall ở mức 20%",pct(model.recall_at_20)],
+    ["Precision ở mức 20%",pct(model.precision_at_20)],["Accuracy · ngưỡng 0,5",pct(model.accuracy)]]
+    .map(([label,value])=>"<div>"+label+"<strong>"+value+"</strong></div>").join("");
+  get("selection").textContent = "Kiểm định chéo năm 2013 chọn "+names[best.model]+". Khoảng tin cậy 95% của AP năm 2014 cho mô hình này là "+fmt(ci.ci_lower)+" đến "+fmt(ci.ci_upper)+". Dòng tô màu là lựa chọn trên thanh điều khiển.";
+  table("ranking",["Mô hình","Accuracy","Precision","Recall","F1","AP 2013 (CV)","AP 2014","ROC-AUC","Brier","ECE"],
+    main.map(r=>[names[r.model],pct(r.accuracy),pct(r.precision),pct(r.recall),pct(r.f1),fmt(r.cv_pr_auc),fmt(r.pr_auc),fmt(r.roc_auc),fmt(r.brier),fmt(r.ece)]),main.indexOf(model));
+  table("subgroups",["Nhóm","Lượt học","Nguy cơ","Accuracy","AP","ROC-AUC","Brier","Recall@20%"],
+    data.groups.filter(selected).map(r=>[sections[r.subgroup],count(r.n_samples),pct(r.pos_rate),pct(r.accuracy),fmt(r.pr_auc),fmt(r.roc_auc),fmt(r.brier),pct(r.recall_at_20)]));
+  const k = data.selection.find(r=>atWeek(r) && r.selected);
+  get("pca").textContent = k.pca_n_components+" thành phần giữ "+pct(k.pca_explained_var)+" phương sai. Chọn "+k.k+" cụm theo Silhouette trên tập 2013 ("+fmt(k.silhouette)+").";
+  const profiles = data.profiles.filter(atWeek);
+  table("clusters",["Hành vi","Số lượt 2013","Ngày hoạt động","Lượt nhấp","Tỷ lệ nộp","Nguy cơ 2013","Số lượt 2014","Nguy cơ 2014"],
+    profiles.filter(r=>r.split==="train_2013").map(r=>{
+      const test = profiles.find(t=>t.split==="test_2014" && r.cluster===t.cluster);
+      return [r.profile,count(r.n_enrollments),fmt(r.mean_active_days,1),r.median_clicks_prev14+" → "+r.median_clicks_last14,pct(r.mean_sub_rate),meter(r.at_risk_rate,"train"),count(test.n_enrollments),meter(test.at_risk_rate)];
+    }));
+  get("profileFile").href = "tables/clustering_profiles_w"+String(week).padStart(2,"0")+".csv";
+  table("timeline",["Tuần","Số lượt 2014","Accuracy","AP toàn bộ","AP môn đã gặp","AP môn CCC","Recall@20%","Precision@20%"],
+    data.main.filter(r=>r.model===name).map(r=>{
+      const subset = key=>data.groups.find(g=>g.week===r.week && g.model===name && g.subgroup===key);
+      return [r.week,count(r.n_samples),pct(r.accuracy),fmt(r.pr_auc),fmt(subset("seen").pr_auc),fmt(subset("CCC").pr_auc),pct(r.recall_at_20),pct(r.precision_at_20)];
+    }),[4,8,12,16].indexOf(week));
+  get("trend").textContent = names[name]+" qua bốn mốc dự báo";
+  get("ablationNote").textContent = names[name]+" · Mỗi bước thêm một nhóm đặc trưng. ΔAP đo thay đổi so với bước liền trước.";
+  table("ablation",["Bước","Đặc trưng thêm","AP","ΔAP","ROC-AUC","Brier","Recall@20%"],
+    data.ablation.filter(selected).map(r=>[r.stage,stageLabels[r.stage],fmt(r.pr_auc),delta(r.delta_pr_auc),fmt(r.roc_auc),fmt(r.brier),pct(r.recall_at_20)]));
+  const pairs = data.lomo.filter(selected).concat(data.macro.filter(selected));
+  const lomo = pairs.filter(r=>r.stage==="M4").map(r=>{
+    const prev = pairs.find(p=>p.stage==="M3" && p.held_out===r.held_out);
+    return [r.held_out||"Trung bình",fmt(prev.pr_auc),fmt(r.pr_auc),delta(r.delta_pr_auc),fmt(prev.brier),fmt(r.brier),delta(r.delta_brier,true),pct(prev.recall_at_20),pct(r.recall_at_20)];
+  });
+  table("lomo",["Môn","AP M3","AP M4","ΔAP","Brier M3","Brier M4","ΔBrier ↓","Recall@20% M3","Recall@20% M4"],lomo,7);
+  table("advisors",["Đợt học","Sức chứa","Số người","Có nguy cơ","Số suất","Precision","Recall"],
+    data.capacity.filter(selected).map(r=>[r.term,pct(r.capacity_frac),count(r.students),count(r.positives),count(r.flagged_count),pct(r.precision_at_k),pct(r.recall_at_k)]));
+}
+for(const [key,label] of Object.entries(names)) get("family").add(new Option(label,key));
+get("family").value = data.main.find(r=>r.selected && r.week===8).model;
+get("family").onchange = get("week").onchange = draw;
+draw();
+</script>
+</body>
+</html>

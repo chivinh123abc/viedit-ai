@@ -1,5 +1,0 @@
--r requirements.txt
--r backend/requirements.txt
--r ai-service/requirements.txt
-pytest
-jsonschema>=4.18,<5
